@@ -1,0 +1,29 @@
+name: Keep FalixNodes Alive
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'  # Run every 5 minutes
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping FalixNodes Console
+        run: |
+          # Cookies from browser session (fresh)
+          COOKIES="SESSION=4k9080ekvemthapfsvc9o1co63; LoggedIn=72096420"
+          
+          # Ping the console URL with cookies
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Cookie: $COOKIES" \
+            -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
+            "https://client.falixnodes.net/server/2330536/console" || true)
+          
+          echo "[$(date '+%Y-%m-%d %H:%M:%S')] Ping response: $RESPONSE"
+          
+          if [ "$RESPONSE" = "200" ]; then
+            echo "✅ Server is alive!"
+          else
+            echo "⚠️ Response code: $RESPONSE"
+          fi
